@@ -707,7 +707,7 @@
   <div class="kuromi-bubble" id="kuromi-bubble">¡Ábrelas todas! 🖤🎀</div>
   <div class="kuromi-corner" id="kuromi-corner" title="¡Hola!"></div>
 
-  <button class="preview-btn" id="btn-preview" type="button">📅 Fecha real</button>
+  <button class="preview-btn" id="btn-preview" type="button" style="display:none;">📅 Fecha real</button>
 
   <!-- Modal Postal Navideña -->
   <div class="modal" id="modal" role="dialog" aria-modal="true">
@@ -1000,10 +1000,20 @@
        ========================================================================= */
     const KEY_OPEN = "adviento2026_abiertas_v4";
     const KEY_REDEEM = "adviento2026_canjeados_v4";
-    let openedDays = JSON.parse(localStorage.getItem(KEY_OPEN) || "[]");
-    let redeemed = JSON.parse(localStorage.getItem(KEY_REDEEM) || "[]");
-    let previewMode = false;
+    function safeGet(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+    let openedDays = safeGet(KEY_OPEN);
+    let redeemed = safeGet(KEY_REDEEM);
+    let previewMode = new URLSearchParams(location.search).get("preview") === "1";
     let toastT = null;
+
+    if (previewMode) {
+      const bp = document.getElementById("btn-preview");
+      bp.style.display = "";
+      bp.classList.add("on");
+      bp.textContent = "🔓 Todo desbloqueado";
+    }
 
     function maxUnlocked() {
       if (previewMode) return 24;
@@ -1033,6 +1043,9 @@
     function renderDoors() {
       const max = maxUnlocked();
       grid.innerHTML = "";
+      if (openedDays.length > 0) {
+        document.getElementById("subtitle").textContent = `Para ti, Camelita • ${openedDays.length}/24 abiertas ✨`;
+      }
       DIAS_ADVIENTO.forEach(item => {
         const opened = openedDays.includes(item.dia);
         const avail = item.dia <= max;
@@ -1059,7 +1072,7 @@
       }
       if (!opened) {
         openedDays.push(item.dia);
-        localStorage.setItem(KEY_OPEN, JSON.stringify(openedDays));
+        safeSet(KEY_OPEN, openedDays);
         el.className = "door opened";
         el.querySelector(".door-lock")?.remove();
       }
@@ -1164,7 +1177,7 @@
       `;
 
       document.getElementById("btn-redeem")?.addEventListener("click", e => {
-        if (!redeemed.includes(item.dia)) { redeemed.push(item.dia); localStorage.setItem(KEY_REDEEM, JSON.stringify(redeemed)); }
+        if (!redeemed.includes(item.dia)) { redeemed.push(item.dia); safeSet(KEY_REDEEM, redeemed); }
         e.currentTarget.classList.add("ok");
         e.currentTarget.textContent = "✅ ¡Canjeado! Toma captura 📸";
         toast("📸 ¡Vale guardado! Tómale captura para reclamarlo 🎀");
