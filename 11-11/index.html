@@ -576,6 +576,69 @@
       justify-content: center;
       gap: 10px;
     }
+
+    .mini-pill-btn.highlight {
+      border-color: rgba(255, 220, 130, 0.85);
+      box-shadow: 0 0 22px rgba(255, 195, 85, 0.45);
+      animation: badgePulse 2.4s ease-in-out infinite;
+    }
+
+    /* Modal de video sorpresa */
+    .video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 38;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top, 16px)) 16px max(16px, env(safe-area-inset-bottom, 16px));
+      background: rgba(8, 7, 24, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .video-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .video-frame {
+      position: relative;
+      width: min(88vw, 360px);
+      border-radius: 18px;
+      padding: 8px;
+      background: linear-gradient(145deg, rgba(255, 214, 138, 0.35), rgba(40, 22, 72, 0.85));
+      box-shadow: 0 0 55px rgba(255, 185, 80, 0.42), 0 20px 50px rgba(0, 0, 0, 0.65);
+      transform: scale(0.9);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .video-overlay.open .video-frame {
+      transform: scale(1);
+    }
+
+    .video-frame video {
+      display: block;
+      width: 100%;
+      max-height: 68dvh;
+      border-radius: 12px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .video-caption {
+      margin-top: 10px;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(14px, 3.6vw, 16px);
+      color: #fff4dd;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -626,6 +689,7 @@
       <button id="skyBtn" class="sky-btn" type="button">MIRAR AL CIELO</button>
       <div id="act4Actions" class="act4-actions">
         <button id="wishBtn" class="mini-pill-btn" type="button">✨ Lanza tu deseo</button>
+        <button id="videoBtn" class="mini-pill-btn highlight" type="button">🎥 Sorpresa</button>
         <button id="captureBtn" class="mini-pill-btn" type="button">📸 Guardar recuerdo</button>
       </div>
     </div>
@@ -666,6 +730,14 @@
     <button id="backSkyBtn" class="back-sky-btn" type="button">VOLVER AL CIELO</button>
   </div>
 
+  <div id="videoOverlay" class="video-overlay" role="dialog" aria-modal="true" aria-label="Video sorpresa">
+    <div class="video-frame">
+      <video id="surpriseVideo" playsinline controls preload="metadata"></video>
+    </div>
+    <div class="video-caption">Para sacarte una sonrisa, mi negrita linda 💛</div>
+    <button id="videoCloseBtn" class="back-sky-btn" type="button" style="opacity:1;transform:none;">VOLVER AL CIELO</button>
+  </div>
+
   <script>
     // =========================================================================
     // 1. CONFIGURACIÓN EDITABLE
@@ -691,7 +763,8 @@
         ]
       },
       urlMusica: "https://www.youtube.com/watch?v=zLX_GcXt2pI", // También detecta automáticamente "musica.mp3" si lo guardas en esta misma carpeta
-      archivoLocalMusica: "musica.mp3"
+      archivoLocalMusica: "musica.mp3",
+      archivoVideo: "recuerdo.mp4"
     };
 
     // =========================================================================
@@ -712,7 +785,11 @@
     const skyBtn = document.getElementById('skyBtn');
     const act4Actions = document.getElementById('act4Actions');
     const wishBtn = document.getElementById('wishBtn');
+    const videoBtn = document.getElementById('videoBtn');
     const captureBtn = document.getElementById('captureBtn');
+    const videoOverlay = document.getElementById('videoOverlay');
+    const surpriseVideo = document.getElementById('surpriseVideo');
+    const videoCloseBtn = document.getElementById('videoCloseBtn');
     const wishOverlay = document.getElementById('wishOverlay');
     const wishForm = document.getElementById('wishForm');
     const wishInput = document.getElementById('wishInput');
@@ -1975,6 +2052,46 @@
       sound.playChime(1.35);
       spawnShockwave(startX, startY);
       spawnSparks(startX, startY, 20, 1.2);
+    });
+
+    // Video sorpresa (Acto 4)
+    if (CONFIG.archivoVideo) {
+      surpriseVideo.src = CONFIG.archivoVideo;
+    } else {
+      videoBtn.style.display = 'none';
+    }
+
+    let musicWasEnabledBeforeVideo = false;
+    function openVideoModal() {
+      musicWasEnabledBeforeVideo = sound.enabled;
+      if (sound.enabled) {
+        sound.stop();
+      }
+      videoOverlay.classList.add('open');
+      surpriseVideo.currentTime = 0;
+      surpriseVideo.play().catch(() => {});
+    }
+
+    function closeVideoModal() {
+      surpriseVideo.pause();
+      videoOverlay.classList.remove('open');
+      if (musicWasEnabledBeforeVideo && sound.enabled) {
+        sound.start();
+      }
+    }
+
+    videoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openVideoModal();
+    });
+
+    videoCloseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeVideoModal();
+    });
+
+    videoOverlay.addEventListener('click', (e) => {
+      if (e.target === videoOverlay) closeVideoModal();
     });
 
     // Guardar captura del cielo como PNG
