@@ -1884,10 +1884,45 @@
       letterOverlay.classList.add('open');
     }
 
+    let hasPlayedFinale = false;
+    function triggerMagicalFinale() {
+      if (hasPlayedFinale) return;
+      hasPlayedFinale = true;
+
+      // Lluvia suave de 3 estrellas fugaces consecutivas
+      spawnShootingStar(W * 0.12, H * 0.11);
+      setTimeout(() => spawnShootingStar(W * 0.28, H * 0.18), 650);
+      setTimeout(() => spawnShootingStar(W * 0.08, H * 0.22), 1350);
+
+      // Lluvia de chispas doradas desde el nombre en el cielo
+      for (let i = 0; i < 36; i++) {
+        setTimeout(() => {
+          spawnSparks(
+            W * (0.2 + Math.random() * 0.6),
+            horizonY * (0.25 + Math.random() * 0.25),
+            2,
+            0.65
+          );
+        }, i * 55);
+      }
+
+      // Acorde mágico final
+      sound.playChime(1.0);
+      setTimeout(() => sound.playChime(1.25), 260);
+      setTimeout(() => sound.playChime(1.5), 520);
+
+      // Mensaje poético de cierre que aparece y luego se desvanece suavemente
+      setPrompt(`Gracias por iluminar mi cielo, ${CONFIG.nombreDestinatario}. Feliz 11:11 ✨`, true);
+      setTimeout(() => {
+        if (currentAct === 'act4') setPrompt('', false);
+      }, 5800);
+    }
+
     function closeLetter() {
       letterOverlay.classList.remove('open');
       if (currentAct === 'act4') {
         act4Actions.classList.add('visible');
+        triggerMagicalFinale();
       }
     }
 
