@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#080921" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>11:11 • Mil luces para ti</title>
+  <title>11:11 • Mil luces para usted</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -646,11 +646,11 @@
 
   <div class="ui-layer">
     <div class="top-bar">
-      <button id="badge1111" class="magic-badge" type="button" aria-label="11:11 Pide un deseo">
+      <button id="badge1111" class="magic-badge" type="button" aria-label="11:11 Pida un deseo">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 2l2.6 6.7L21.5 9.5l-5.2 4.6 1.6 6.9L12 17.4 6.1 21l1.6-6.9L2.5 9.5l6.9-.8z" />
         </svg>
-        <span id="badgeText">11:11 • Pide un deseo</span>
+        <span id="badgeText">11:11 • Pida un deseo</span>
       </button>
 
       <div class="top-controls">
@@ -678,34 +678,34 @@
       </div>
     </div>
 
-    <div id="promptText" class="prompt-text visible">Mantén pulsado para encenderlo</div>
+    <div id="promptText" class="prompt-text visible">Mantenga pulsado para encenderlo</div>
 
     <div id="formationSubtitle" class="formation-subtitle">
-      11:11 — El instante en que el universo se alinea, y mi único deseo eres tú.
+      11:11 — El instante en que el universo se alinea, y mi único deseo es usted.
     </div>
 
     <div class="bottom-dock">
       <div id="lanternPhrase" class="lantern-phrase"></div>
       <button id="skyBtn" class="sky-btn" type="button">MIRAR AL CIELO</button>
       <div id="act4Actions" class="act4-actions">
-        <button id="wishBtn" class="mini-pill-btn" type="button">✨ Lanza tu deseo</button>
+        <button id="wishBtn" class="mini-pill-btn" type="button">✨ Lance su deseo</button>
         <button id="videoBtn" class="mini-pill-btn highlight" type="button">🎥 Sorpresa</button>
         <button id="captureBtn" class="mini-pill-btn" type="button">📸 Guardar recuerdo</button>
       </div>
     </div>
 
-    <div id="openLabel" class="open-label">Ábrelo</div>
+    <div id="openLabel" class="open-label">Ábralo</div>
   </div>
 
   <div id="wishOverlay" class="wish-overlay" role="dialog" aria-modal="true" aria-labelledby="wishHeading">
     <form id="wishForm" class="wish-box">
-      <h3 id="wishHeading">Pide un deseo 11:11</h3>
+      <h3 id="wishHeading">Pida un deseo 11:11</h3>
       <input
         id="wishInput"
         class="wish-input"
         type="text"
         maxlength="70"
-        placeholder="Escribe tu deseo aquí..."
+        placeholder="Escriba su deseo aquí..."
         autocomplete="off"
       />
       <div class="wish-btns">
@@ -734,7 +734,7 @@
     <div class="video-frame">
       <video id="surpriseVideo" playsinline controls preload="metadata"></video>
     </div>
-    <div class="video-caption">Para sacarte una sonrisa, mi negrita linda 💛</div>
+    <div class="video-caption">Para sacarle una sonrisa, mi negrita linda 💛</div>
     <button id="videoCloseBtn" class="back-sky-btn" type="button" style="opacity:1;transform:none;">VOLVER AL CIELO</button>
   </div>
 
@@ -745,21 +745,21 @@
     const CONFIG = {
       nombreDestinatario: "Camelita",
       apodoDestinatario: "Mi negrita linda",
-      firma: "Tu persona favorita",
+      firma: "Su persona favorita",
       horaEspecial: "11:11",
       frasesFaroles: [
-        "Por cómo dices mi nombre, Camelita.",
-        "Por tu risa cuando intentas no reírte, mi negrita linda.",
-        "Porque contigo el silencio nunca pesa.",
-        "Por cómo me miras cuando crees que no me doy cuenta.",
-        "Porque en cada 11:11 mi único deseo siempre eres tú.",
+        "Por cómo dice mi nombre, Camelita.",
+        "Por su risa cuando intenta no reírse, mi negrita linda.",
+        "Porque con usted el silencio nunca pesa.",
+        "Por cómo me mira cuando cree que no me doy cuenta.",
+        "Porque en cada 11:11 mi único deseo siempre es usted.",
         "Por hacer que cualquier día normal se vuelva inolvidable."
       ],
       carta: {
         parrafos: [
-          "Dicen que a las 11:11 el cielo escucha los deseos más sinceros, y que cada farol que sube lleva uno. Yo no necesité esperar al reloj ni pedir mil cosas distintas: mi único deseo en cada 11:11 siempre has sido tú.",
-          "Todos mis deseos dicen lo mismo: que te quedes, que sigamos, y que nunca se me pase esto tan bonito que siento cuando llegas.",
-          "Si alguna vez dudas de lo que significas para mí, mira hacia arriba."
+          "Dicen que a las 11:11 el cielo escucha los deseos más sinceros, y que cada farol que sube lleva uno. Yo no necesité esperar al reloj ni pedir mil cosas distintas: mi único deseo en cada 11:11 siempre ha sido usted.",
+          "Todos mis deseos dicen lo mismo: que se quede, que sigamos, y que nunca se me pase esto tan bonito que siento cuando llega.",
+          "Si alguna vez duda de lo que significa para mí, mire hacia arriba."
         ]
       },
       urlMusica: "https://www.youtube.com/watch?v=zLX_GcXt2pI", // También detecta automáticamente "musica.mp3" si lo guardas en esta misma carpeta
@@ -1231,7 +1231,7 @@
         badgeText.textContent = '✨ 11:11 • Hora mágica sincronizada';
       } else {
         badge1111.classList.remove('synced');
-        badgeText.textContent = `${CONFIG.horaEspecial} • Pide un deseo`;
+        badgeText.textContent = `${CONFIG.horaEspecial} • Pida un deseo`;
       }
     }
     checkMagicHour();
@@ -1701,13 +1701,13 @@
       actStartTime = performance.now();
       spawnSwarm();
 
-      setPrompt('Esta luz es por ti.', true);
+      setPrompt('Esta luz es por usted.', true);
       setTimeout(() => {
         if (currentAct === 'act2') setPrompt('Y estas también.', true);
       }, 2400);
       setTimeout(() => {
         if (currentAct === 'act2') {
-          setPrompt('Toca un farol', true);
+          setPrompt('Toque un farol', true);
           skyBtn.classList.add('visible');
         }
       }, 5000);
@@ -2244,8 +2244,8 @@
               sound.playChime(0.85 + firstLantern.charge * 0.35);
               chimeCooldown = 0.38;
             }
-            if (firstLantern.charge >= 1 && promptText.textContent !== 'Ahora, suéltalo') {
-              setPrompt('Ahora, suéltalo', true);
+            if (firstLantern.charge >= 1 && promptText.textContent !== 'Ahora, suéltelo') {
+              setPrompt('Ahora, suéltelo', true);
               if (!hapticFired) {
                 navigator.vibrate?.(18);
                 hapticFired = true;
