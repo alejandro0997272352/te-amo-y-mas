@@ -889,7 +889,12 @@
           testAudio.src = CONFIG.archivoLocalMusica;
         }
 
-        // 2. Pre-cargar reproductor de YouTube si estamos en http/https (file:// bloquea embeds de YouTube)
+        // 2. Pre-calentar AudioContext en estado suspendido para evitar lag de 1s al primer toque
+        try {
+          this.init();
+        } catch (_) {}
+
+        // 3. Pre-cargar reproductor de YouTube si estamos en http/https (file:// bloquea embeds de YouTube)
         const ytId = extractYouTubeId((CONFIG.urlMusica || '').trim());
         if (ytId && window.location.protocol !== 'file:') {
           this.initYouTube(ytId);
@@ -1894,7 +1899,6 @@
     }
 
     canvas.addEventListener('pointerdown', (e) => {
-      sound.ensureStarted();
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
@@ -1902,8 +1906,12 @@
       if (currentAct === 'act1' && !firstLantern.released) {
         firstLantern.holding = true;
         hapticFired = false;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        requestAnimationFrame(() => sound.ensureStarted());
         return;
       }
+
+      sound.ensureStarted();
 
       if (currentAct === 'act2') {
         let closest = null;
@@ -2113,9 +2121,15 @@
     // 9. BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS)
     // =========================================================================
     function handleResize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
+      const newDPR = Math.min(window.devicePixelRatio || 1, 2);
+      const newW = window.innerWidth;
+      const newH = window.innerHeight;
+      if (Math.abs(newW - W) < 2 && Math.abs(newH - H) < 2 && newDPR === DPR) {
+        return;
+      }
+      DPR = newDPR;
+      W = newW;
+      H = newH;
       isPortrait = W < H;
       horizonY = H * (isPortrait ? 0.67 : 0.68);
 
