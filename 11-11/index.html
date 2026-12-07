@@ -160,6 +160,17 @@
       transform: scale(0.94);
     }
 
+    .icon-btn.playing {
+      border-color: rgba(255, 214, 138, 0.72);
+      box-shadow: 0 0 18px rgba(255, 190, 85, 0.38);
+      animation: soundGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes soundGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 190, 85, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(255, 210, 110, 0.6); }
+    }
+
     .icon-btn svg {
       width: 17px;
       height: 17px;
@@ -856,6 +867,15 @@
       updateUI() {
         soundIconOn.style.display = this.enabled ? 'block' : 'none';
         soundIconOff.style.display = this.enabled ? 'none' : 'block';
+        soundBtn.classList.toggle('playing', this.enabled);
+      }
+
+      getMusicalPulse(timeSec) {
+        if (!this.enabled) return 0;
+        // Cadencia suave de balada (~78 BPM) + variación orgánica para acompañar YouTube / audio
+        const beat = Math.sin(timeSec * 2.58);
+        const swell = Math.sin(timeSec * 0.64);
+        return Math.max(0, 0.5 + 0.35 * beat + 0.15 * swell);
       }
 
       initYouTube(videoId) {
@@ -1969,13 +1989,14 @@
 
       const targetWarmth = currentAct === 'act1' ? firstLantern.charge * 0.25 : 0.95;
       skyWarmth += (targetWarmth - skyWarmth) * Math.min(1, dt * 1.5);
+      const musicPulse = sound.getMusicalPulse(timeSec);
 
       // 1. Fondo estático
       ctx.drawImage(bgCanvas, 0, 0, W, H);
 
       if (skyWarmth > 0.02) {
         const skyGlow = ctx.createRadialGradient(W * 0.5, horizonY * 0.55, 10, W * 0.5, horizonY * 0.55, Math.max(W, H) * 0.65);
-        skyGlow.addColorStop(0, `rgba(255, 155, 70, ${0.1 * skyWarmth})`);
+        skyGlow.addColorStop(0, `rgba(255, 155, 70, ${(0.1 + musicPulse * 0.035) * skyWarmth})`);
         skyGlow.addColorStop(1, 'rgba(255, 155, 70, 0)');
         ctx.fillStyle = skyGlow;
         ctx.fillRect(0, 0, W, horizonY);
@@ -2118,7 +2139,9 @@
         const beatPhase = (timeSec * 1.15) % 1;
         const lub = Math.exp(-Math.pow((beatPhase - 0.12) / 0.06, 2));
         const dub = 0.65 * Math.exp(-Math.pow((beatPhase - 0.28) / 0.07, 2));
-        const heartPulse = currentAct === 'act3_heart' ? 1 + 0.26 * (lub + dub) : 1;
+        const heartPulse = currentAct === 'act3_heart'
+          ? 1 + 0.24 * (lub + dub) + musicPulse * 0.08
+          : 1 + musicPulse * 0.06;
 
         for (const l of lanterns) {
           if (currentAct === 'act2') {
