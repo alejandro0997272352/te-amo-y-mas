@@ -1015,6 +1015,10 @@
 
       fadeYouTubeVolume(targetVol) {
         if (!this.ytPlayer || !this.ytReady) return;
+        if (targetVol > 0 && this.ytVolume < 35) {
+          this.ytVolume = 40;
+          this.ytPlayer.setVolume(40);
+        }
         const step = () => {
           if (!this.ytPlayer || !this.ytReady) return;
           const diff = targetVol - this.ytVolume;
@@ -1024,7 +1028,7 @@
             if (targetVol === 0) this.ytPlayer.pauseVideo();
             return;
           }
-          this.ytVolume += diff * 0.12;
+          this.ytVolume += diff * 0.25;
           this.ytPlayer.setVolume(Math.round(this.ytVolume));
           requestAnimationFrame(step);
         };
@@ -1033,7 +1037,7 @@
 
       startProceduralMusic() {
         if (!this.ctx) return;
-        this.masterGain.gain.setTargetAtTime(0.52, this.ctx.currentTime, 0.9);
+        this.masterGain.gain.setTargetAtTime(0.58, this.ctx.currentTime, 0.06);
         if (!this.musicTimer) {
           this.playAmbientStep();
           this.musicTimer = setInterval(() => this.playAmbientStep(), 760);
@@ -1101,6 +1105,9 @@
 
       fadeAudioElement(targetVol, pauseOnZero = false) {
         if (!this.audioEl) return;
+        if (targetVol > 0 && this.audioEl.volume < 0.3) {
+          this.audioEl.volume = 0.35;
+        }
         const step = () => {
           if (!this.audioEl) return;
           const diff = targetVol - this.audioEl.volume;
@@ -1109,7 +1116,7 @@
             if (pauseOnZero && targetVol === 0) this.audioEl.pause();
             return;
           }
-          this.audioEl.volume = Math.max(0, Math.min(1, this.audioEl.volume + diff * 0.1));
+          this.audioEl.volume = Math.max(0, Math.min(1, this.audioEl.volume + diff * 0.25));
           requestAnimationFrame(step);
         };
         step();
@@ -1907,7 +1914,7 @@
         firstLantern.holding = true;
         hapticFired = false;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        requestAnimationFrame(() => sound.ensureStarted());
+        sound.ensureStarted();
         return;
       }
 
